@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="| X | Trade Levels">
+<title>| X | Trade Levels</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#e8eee3;--paper:#f6f9f2;--ink:#11241c;--muted:#55685e;--line:#c4d0c2;
+  --res:#c23d1b;--res-bg:#f8e6df;--sup:#17607f;--sup-bg:#dcecf2;--brass:#a67c1a;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0c1713;--paper:#12211b;--ink:#e6efe8;--muted:#8fa59a;--line:#25382f;
+  --res:#ff8d6b;--res-bg:#3a201a;--sup:#6cc3e6;--sup-bg:#12303d;--brass:#d9b24a;}
+}
+:root[data-theme="dark"]{--bg:#0c1713;--paper:#12211b;--ink:#e6efe8;--muted:#8fa59a;--line:#25382f;
+  --res:#ff8d6b;--res-bg:#3a201a;--sup:#6cc3e6;--sup-bg:#12303d;--brass:#d9b24a;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;min-height:100vh}
+.app{max-width:520px;margin:0 auto;padding:0 16px 96px}
+.bar{display:flex;align-items:center;justify-content:center;padding:16px 0 12px}
+.name{font-family:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;font-weight:800;font-size:1.35rem;letter-spacing:-.01em;margin:0;white-space:nowrap}
+.name .pipe{color:var(--brass);font-weight:600;margin:0 .15em}
+.name .x{color:var(--res)}
+.view{display:none}.view.on{display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:48px}
+input{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif;font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+.hint{font-size:.8rem;color:var(--muted);margin:8px 0 0}
+.err{color:var(--res);font-size:.9rem;margin:8px 0 0;min-height:1.2em}
+.acts{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;font:inherit;font-weight:500;font-size:.92rem;color:var(--ink);background:var(--paper);border:1px solid var(--brass);border-radius:12px;padding:10px 12px;min-height:46px;cursor:pointer}
+.btn.pri{background:var(--brass);color:var(--paper);border-color:var(--brass)}
+.btn:active{transform:scale(.98)}
+.list{margin-top:14px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper)}
+.hd,.lv{display:grid;grid-template-columns:2.6rem 5.6rem 1fr 4.2rem;align-items:center;gap:8px;padding:0 14px;font-variant-numeric:tabular-nums}
+.hd{font-size:.78rem;color:var(--muted);border-bottom:1px solid var(--line);min-height:38px}
+.hd span:last-child,.lv .pct{text-align:right}
+.lv{width:100%;min-height:54px;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer;background:none}
+.lv:last-child{border-bottom:0}
+.lv .tag{font-weight:600;font-size:.92rem}.lv .fr{font-size:.8rem;color:var(--muted)}
+.lv .val{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif;font-size:1.2rem;font-weight:600}
+.lv .pct{font-size:.82rem;color:var(--muted)}
+.lv.r{background:var(--res-bg);box-shadow:inset 4px 0 0 var(--res)}.lv.r .tag,.lv.r .val{color:var(--res)}
+.lv.s{background:var(--sup-bg);box-shadow:inset 4px 0 0 var(--sup)}.lv.s .tag,.lv.s .val{color:var(--sup)}
+.lv.now{background:var(--ink);color:var(--paper)}.lv.now .tag,.lv.now .val{color:var(--paper)}
+.tip{font-size:.8rem;color:var(--muted);text-align:center;margin:10px 0 0}
+h2{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif;font-size:1.25rem;margin:0 0 10px}
+.hist{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;padding:8px 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.hist b{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif;font-size:1.2rem}
+.hist span{font-size:.8rem;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:36px 12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem;margin:10px 0}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+td:first-child{color:var(--brass);font-weight:600}
+th{color:var(--muted);font-weight:500;font-size:.8rem}
+.about p{margin:8px 0;font-size:.9rem;color:var(--muted)}
+.about code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:.85em;color:var(--ink)}
+.founder{margin-top:14px;padding-top:12px;border-top:2px solid var(--brass);font-size:.9rem;color:var(--muted)}
+.founder b{color:var(--ink)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--paper);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs nav{display:flex;width:100%;max-width:520px}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;font-size:.76rem;color:var(--muted);text-decoration:none;border-radius:12px}
+.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a.on{color:var(--brass);font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:999px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
+.toast.on{opacity:1}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="bar"><h1 class="name"><span class="pipe">|</span> <span class="x">X</span> <span class="pipe">|</span> Trade Levels</h1></header>
+
+  <section class="view on" id="v-hisob">
+    <div class="card">
+      <label for="price">Joriy narx</label>
+      <input id="price" type="text" inputmode="decimal" autocomplete="off" value="1.0850" aria-describedby="err">
+      <div style="margin-top:12px">
+        <label for="scale">Narx koʻpaytirgichi</label>
+        <select id="scale">
+          <option value="auto" selected>Avto (10 dan kichik narx uchun ×10 000)</option>
+          <option value="1">×1 (aksiya, indeks, kripto, oltin)</option>
+          <option value="100">×100 (JPY juftliklari)</option>
+          <option value="10000">×10 000 (EUR/USD kabi)</option>
+        </select>
+      </div>
+      <p class="hint" id="info"></p>
+      <p class="err" id="err" role="alert"></p>
+      <div class="acts"><button class="btn pri" id="save" type="button">Saqlash</button><button class="btn" id="copyall" type="button">Hammasini nusxalash</button></div>
+    </div>
+    <div class="list" id="list" aria-live="polite"></div>
+    <p class="tip">Darajani bossangiz, narxi nusxalanadi.</p>
+  </section>
+
+  <section class="view" id="v-tarix">
+    <h2>Tarix</h2>
+    <div id="hist"></div>
+    <div class="acts"><button class="btn" id="clear" type="button">Tarixni tozalash</button></div>
+  </section>
+
+  <section class="view about" id="v-haqida">
+    <div class="card">
+      <h2>Hisoblash usuli</h2>
+      <p>Narx P koʻpaytirgich k bilan oʻlchanadi: P′ = P × k.</p>
+      <p>Resistance: <code>R(n) = (√P′ + f)² ÷ k</code></p>
+      <p>Support: <code>S(n) = (√P′ − f)² ÷ k</code></p>
+      <p>Doimiy f Gannning kasrli doimiylaridan olinadi, 1,000 = 360°:</p>
+      <table><tr><th>Doimiy</th><th>Kasr</th><th>Burchak</th><th>Daraja</th></tr>
+      <tr><td>0,125</td><td>1/8</td><td>45°</td><td>R1 / S1</td></tr>
+      <tr><td>0,250</td><td>1/4</td><td>90°</td><td>R2 / S2</td></tr>
+      <tr><td>0,375</td><td>3/8</td><td>135°</td><td>R3 / S3</td></tr>
+      <tr><td>0,500</td><td>1/2</td><td>180°</td><td>R4 / S4</td></tr>
+      <tr><td>0,625</td><td>5/8</td><td>225°</td><td>R5 / S5</td></tr></table>
+      <p>Darajalar geometrik hisob, kafolat emas. Boshqa tahlil bilan birga ishlating va stop-loss qoʻying. Bu moliyaviy maslahat emas.</p>
+      <div class="founder">Asoschi: <b>Sh. Shukhratovich</b></div>
+    </div>
+  </section>
+</div>
+
+<div class="tabs"><nav>
+  <a href="#hisob" data-v="hisob"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg>Hisob</a>
+  <a href="#tarix" data-v="tarix"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tarix</a>
+  <a href="#haqida" data-v="haqida"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Haqida</a>
+</nav></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var F=[[0.125,'1/8',45],[0.25,'1/4',90],[0.375,'3/8',135],[0.5,'1/2',180],[0.625,'5/8',225]];
+  var $=function(id){return document.getElementById(id);};
+  var priceEl=$('price'),scaleEl=$('scale'),list=$('list'),err=$('err'),info=$('info'),toast=$('toast');
+  var lastText='',mem=[],tt;
+
+  function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on');},1400);}
+  function copy(t,m){
+    function ok(){say(m);}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){});return;}}catch(e){}
+    var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
+    try{document.execCommand('copy');ok();}catch(e){}
+    document.body.removeChild(a);
+  }
+  function getH(){try{var s=localStorage.getItem('xtl_hist');return s?JSON.parse(s):mem;}catch(e){return mem;}}
+  function setH(a){mem=a;try{localStorage.setItem('xtl_hist',JSON.stringify(a));}catch(e){}}
+
+  function decimals(str,k){var d=(str.split('.')[1]||'').length;return Math.min(Math.max(d,k===10000?5:(k===100?3:2)),8);}
+  function row(cls,tag,fr,val,pct,raw){
+    return '<button type="button" class="lv '+cls+'" data-c="'+raw+'" data-t="'+tag+'"><span class="tag">'+tag+'</span><span class="fr">'+fr+'</span><span class="val">'+val+'</span><span class="pct">'+pct+'</span></button>';
+  }
+  function calc(){
+    var raw=priceEl.value.trim().replace(/\s/g,'').replace(',','.');
+    var P=parseFloat(raw);
+    if(!raw||!/^\d*\.?\d+$/.test(raw)||!isFinite(P)||P<=0){
+      err.textContent='Narxni musbat son sifatida kiriting, masalan 1.0850';
+      list.innerHTML='';info.textContent='';lastText='';return;
+    }
+    err.textContent='';
+    var k=scaleEl.value==='auto'?(P<10?10000:1):parseFloat(scaleEl.value);
+    var d=decimals(raw,k),root=Math.sqrt(P*k);
+    var f=function(v){return v.toFixed(d);};
+    var pc=function(v){var p=(v/P-1)*100;return (p>0?'+':'')+p.toFixed(2)+'%';};
+    info.textContent='Koʻpaytirgich: ×'+k;
+    var html='<div class="hd"><span>Daraja</span><span>Doimiy</span><span>Narx</span><span>Farq</span></div>';
+    var text='| X | Trade Levels, narx '+f(P)+'\n',i,v,r,fr;
+    for(i=4;i>=0;i--){v=Math.pow(root+F[i][0],2)/k;fr=F[i][0].toFixed(3)+' · '+F[i][2]+'°';html+=row('r','R'+(i+1),fr,f(v),pc(v),f(v));text+='R'+(i+1)+': '+f(v)+'\n';}
+    html+=row('now','Narx','',f(P),'',f(P));text+='Narx: '+f(P)+'\n';
+    for(i=0;i<5;i++){r=root-F[i][0];v=r>0?Math.pow(r,2)/k:0;fr=F[i][0].toFixed(3)+' · '+F[i][2]+'°';html+=row('s','S'+(i+1),fr,f(v),pc(v),f(v));text+='S'+(i+1)+': '+f(v)+'\n';}
+    list.innerHTML=html;lastText=text;
+  }
+  list.addEventListener('click',function(e){
+    var b=e.target.closest('.lv');if(!b)return;
+    copy(b.getAttribute('data-c'),b.getAttribute('data-t')+' nusxalandi');
+  });
+  priceEl.addEventListener('input',calc);scaleEl.addEventListener('change',calc);
+  $('copyall').addEventListener('click',function(){if(lastText)copy(lastText,'Hammasi nusxalandi');});
+
+  function renderHist(){
+    var h=getH(),box=$('hist');
+    if(!h.length){box.innerHTML='<p class="empty">Hozircha saqlangan hisob yoʻq.<br>Hisob oynasida «Saqlash» ni bosing.</p>';return;}
+    box.innerHTML=h.map(function(x,i){
+      var dt=new Date(x.t),s=('0'+dt.getDate()).slice(-2)+'.'+('0'+(dt.getMonth()+1)).slice(-2)+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2);
+      return '<button type="button" class="hist" data-i="'+i+'"><b>'+x.p+'</b><span>'+s+'</span></button>';
+    }).join('');
+  }
+  $('save').addEventListener('click',function(){
+    var raw=priceEl.value.trim().replace(',','.');
+    if(!lastText)return;
+    var h=getH().filter(function(x){return !(x.p===raw&&x.s===scaleEl.value);});
+    h.unshift({p:raw,s:scaleEl.value,t:Date.now()});setH(h.slice(0,20));say('Saqlandi');
+  });
+  $('hist').addEventListener('click',function(e){
+    var b=e.target.closest('.hist');if(!b)return;
+    var x=getH()[+b.getAttribute('data-i')];if(!x)return;
+    priceEl.value=x.p;scaleEl.value=x.s;calc();location.hash='hisob';
+  });
+  $('clear').addEventListener('click',function(){setH([]);renderHist();say('Tarix tozalandi');});
+
+  function show(){
+    var n=(location.hash||'#hisob').slice(1);if(['hisob','tarix','haqida'].indexOf(n)<0)n='hisob';
+    ['hisob','tarix','haqida'].forEach(function(v){$('v-'+v).classList.toggle('on',v===n);});
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs a'),function(a){a.classList.toggle('on',a.getAttribute('data-v')===n);});
+    if(n==='tarix')renderHist();
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',show);
+  try{var tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();}}catch(e){}
+  calc();show();
+})();
+</script>
+</body>
+</html>
