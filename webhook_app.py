@@ -100,7 +100,7 @@ def telegram_webhook():
 
     update = Update.de_json(request.get_json(force=True), tg_app.bot)
 
-       loop.call_soon_threadsafe(
+    loop.call_soon_threadsafe(
         tg_app.update_queue.put_nowait,
         update,
     )
