@@ -53,11 +53,24 @@ def build_reply(text, scale):
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        f"<b>{NAME}</b>\n\nJoriy narxni yuboring (masalan <code>1.0850</code> yoki "
-        f"<code>2650.5</code>), men 5 ta resistance va 5 ta support darajasini hisoblab beraman.\n\n"
-        "Buyruqlar: /scale, /help\n\n" + FOUNDER,
-        parse_mode=ParseMode.HTML, reply_markup=app_keyboard())
+    logging.info("START HANDLER IS RUNNING")
+
+    try:
+        await update.message.reply_text(
+            f"<b>{NAME}</b>\n\n"
+            f"Joriy narxni yuboring (masalan <code>1.0850</code> yoki "
+            f"<code>2650.5</code>), men 5 ta resistance va 5 ta support "
+            f"darajasini hisoblab beraman.\n\n"
+            "Buyruqlar: /scale, /help\n\n" + FOUNDER,
+            parse_mode=ParseMode.HTML,
+            reply_markup=app_keyboard(),
+        )
+
+        logging.info("START REPLY SENT SUCCESSFULLY")
+
+    except Exception:
+        logging.exception("START HANDLER ERROR")
+        raise
 
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
