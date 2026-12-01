@@ -106,3 +106,12 @@ def telegram_webhook():
     )
 
     return "OK", 200
+    async def error_handler(update, context):
+    error = context.error
+    logging.error(
+        "UPDATE ERROR: %s",
+        error,
+        exc_info=(type(error), error, error.__traceback__),
+    )
+
+tg_app.add_error_handler(error_handler)
