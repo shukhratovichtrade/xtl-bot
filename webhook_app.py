@@ -100,14 +100,9 @@ def telegram_webhook():
 
     update = Update.de_json(request.get_json(force=True), tg_app.bot)
 
-    future = asyncio.run_coroutine_threadsafe(
-        tg_app.process_update(update),
-        loop,
+       loop.call_soon_threadsafe(
+        tg_app.update_queue.put_nowait,
+        update,
     )
-
-    try:
-        future.result(timeout=30)
-    except TimeoutError:
-        return "Processing timeout", 503
 
     return "OK", 200
