@@ -95,6 +95,8 @@ async def startup():
     await tg_app.initialize()
     await tg_app.start()
 
+    logging.info("UPDATE PROCESSOR RUNNING: %s", tg_app.running)
+
     await tg_app.bot.set_chat_menu_button(
         menu_button=MenuButtonWebApp(
             text="Ilova",
