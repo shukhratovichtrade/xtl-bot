@@ -61,7 +61,18 @@ def build_app():
     app.add_handler(CommandHandler("start", telegram_bot.start))
     app.add_handler(CommandHandler("help", telegram_bot.help_cmd))
     app.add_handler(CommandHandler("scale", telegram_bot.scale_cmd))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, telegram_bot.on_text))
+
+   # AI News Analyzer
+    app.add_handler(CommandHandler("news", telegram_bot.news_cmd))
+    app.add_handler(CommandHandler("cancel", telegram_bot.cancel_cmd))
+
+   # Oddiy matnli xabarlar
+    app.add_handler(
+    MessageHandler(
+        filters.TEXT & ~filters.COMMAND,
+        telegram_bot.on_text
+    )
+)
     app.add_error_handler(error_handler)
     return app
 
