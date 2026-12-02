@@ -6,7 +6,7 @@ Asoschisi: Sh. Shukhratovich
 
 import logging
 import os
-
+import json
 import httpx
 
 from dotenv import load_dotenv
@@ -286,7 +286,7 @@ async def analyze_news(
 
             response.raise_for_status()
 
-            result = response.json()
+            result = json.loads(response.text, strict=False)
 
         if not isinstance(result, dict):
             raise ValueError("Make.com noto‘g‘ri javob qaytardi.")
